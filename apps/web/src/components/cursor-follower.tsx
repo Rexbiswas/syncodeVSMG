@@ -161,7 +161,7 @@ export function CursorFollower() {
       className="pointer-events-none fixed inset-0 z-50 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* 1. Binary Number Movement Trail (Expanded Diameter & #1d1d1f) */}
+      {/* 1. Binary Number Movement Trail (Expanded Diameter & Difference Filter) */}
       <AnimatePresence>
         {binaryTrail.map((p) => (
           <motion.span
@@ -184,9 +184,10 @@ export function CursorFollower() {
             onAnimationComplete={() => {
               setBinaryTrail((prev) => prev.filter((item) => item.id !== p.id));
             }}
-            className="pointer-events-none absolute font-mono font-bold leading-none select-none text-[#1d1d1f] dark:text-zinc-300"
+            className="pointer-events-none absolute font-mono font-bold leading-none select-none text-white mix-blend-difference"
             style={{
               fontSize: `${p.size}px`,
+              mixBlendMode: 'difference',
             }}
           >
             {p.char}
@@ -194,7 +195,7 @@ export function CursorFollower() {
         ))}
       </AnimatePresence>
 
-      {/* 2. Click Binary Number Burst (Expanded Diameter) */}
+      {/* 2. Click Binary Number Burst (Expanded Diameter & Difference Filter) */}
       <AnimatePresence>
         {clickBursts.map((p) => (
           <motion.span
@@ -212,9 +213,10 @@ export function CursorFollower() {
               opacity: 0,
             }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="pointer-events-none absolute font-mono font-bold leading-none select-none text-[#1d1d1f] dark:text-zinc-300"
+            className="pointer-events-none absolute font-mono font-bold leading-none select-none text-white mix-blend-difference"
             style={{
               fontSize: `${p.size}px`,
+              mixBlendMode: 'difference',
             }}
           >
             {p.char}
