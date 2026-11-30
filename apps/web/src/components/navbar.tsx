@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Code2,
@@ -16,8 +17,16 @@ import {
 import { useAuth } from '@/context/auth-context';
 
 export function Navbar() {
+  const pathname = usePathname();
   const { user, isAuthenticated, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Hide navbar on auth pages (login, register)
+  const isAuthPage =
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname?.startsWith('/login/') ||
+    pathname?.startsWith('/register/');
 
   // Close mobile menu on Escape key
   useEffect(() => {
@@ -27,6 +36,10 @@ export function Navbar() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  if (isAuthPage) {
+    return null;
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/80 transition-colors">

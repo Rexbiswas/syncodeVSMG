@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/auth-context';
-import { Code2, Eye, EyeOff, Loader2, AlertCircle, ArrowRight } from 'lucide-react';
+import { Code2, Eye, EyeOff, Loader2, AlertCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export default function LoginPage() {
   const { login, isAuthenticated, isLoading: authLoading } = useAuth();
@@ -45,7 +45,28 @@ export default function LoginPage() {
   const googleLoginUrl = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1'}/auth/google`;
 
   return (
-    <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 sm:px-6 py-12">
+    <div className="min-h-[85vh] flex flex-col items-center justify-center px-4 sm:px-6 py-12">
+      {/* Back button to main page */}
+      <div className="w-full max-w-md mb-4 flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-sm text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all shadow-xs group"
+        >
+          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+          <span>Back to home</span>
+        </Link>
+        <Link
+          href="/"
+          className="flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
+          title="SYNCODE Home"
+        >
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-zinc-900 text-white font-bold text-xs dark:bg-zinc-100 dark:text-zinc-900 shadow-xs">
+            <Code2 className="h-3 w-3" />
+          </span>
+          <span className="tracking-tight">SYNCODE</span>
+        </Link>
+      </div>
+
       <div className="w-full max-w-md space-y-8 bg-white dark:bg-zinc-900/70 p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xl backdrop-blur-sm">
         <div className="text-center space-y-2">
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-900 text-white font-bold text-lg dark:bg-zinc-100 dark:text-zinc-900 shadow-md">
