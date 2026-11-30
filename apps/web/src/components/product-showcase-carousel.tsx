@@ -268,7 +268,7 @@ export function ProductShowcaseCarousel() {
         <div className="text-center space-y-3 mb-10 sm:mb-14">
           <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.15]">
             Code Together.{' '}
-            <span className="bg-gradient-to-r from-purple-500 via-indigo-400 to-emerald-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#1d1d1f] via-zinc-600 to-zinc-400 dark:from-zinc-100 dark:via-zinc-300 dark:to-zinc-500 bg-clip-text text-transparent">
               Build Together.
             </span>
           </h2>
