@@ -9,6 +9,7 @@ interface BinaryParticle {
   y: number;
   char: '0' | '1';
   size: number;
+  color: string;
   driftX: number;
   driftY: number;
   rotation: number;
@@ -22,6 +23,50 @@ interface ClickBinaryParticle {
   targetX: number;
   targetY: number;
   size: number;
+  color: string;
+}
+
+function isDarkSurfaceUnderPoint(x: number, y: number): boolean {
+  if (typeof document === 'undefined') return false;
+
+  // Check if dark mode is active on the page
+  if (
+    document.documentElement.classList.contains('dark') ||
+    document.body.classList.contains('dark')
+  ) {
+    return true;
+  }
+
+  const elem = document.elementFromPoint(x, y);
+  if (!elem) return false;
+
+  // Check common dark surfaces, code containers, dark buttons and dark cards
+  const darkTarget = elem.closest(
+    '.dark, [data-theme="dark"], pre, code, .bg-zinc-900, .bg-zinc-950, .bg-black, [class*="bg-zinc-9"], [class*="bg-[#0"], [class*="bg-[#1"]',
+  );
+  if (darkTarget) return true;
+
+  // Inspect computed background color walking up DOM hierarchy
+  let curr: HTMLElement | null = elem as HTMLElement;
+  while (curr && curr !== document.documentElement) {
+    const bg = window.getComputedStyle(curr).backgroundColor;
+    if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
+      const match = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+      if (match) {
+        const r = parseInt(match[1], 10);
+        const g = parseInt(match[2], 10);
+        const b = parseInt(match[3], 10);
+        const a = match[4] !== undefined ? parseFloat(match[4]) : 1;
+        if (a > 0.4) {
+          const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+          return luminance < 140;
+        }
+      }
+    }
+    curr = curr.parentElement;
+  }
+
+  return false;
 }
 
 export function CursorFollower() {
@@ -57,7 +102,11 @@ export function CursorFollower() {
     const id = ++particleIdCounter.current;
     const char: '0' | '1' = id % 2 === 0 ? '1' : '0';
     
-    // Increased font size diameter: 14px to 17px
+    // Determine color based on surface luminance: white on black, #1d1d1f on light surfaces
+    const isDark = isDarkSurfaceUnderPoint(x, y);
+    const color = isDark ? '#ffffff' : '#1d1d1f';
+
+    // Font size diameter: 14px to 17px
     const size = (id % 4) + 14;
 
     // Expanded radial diameter: spread particles across a ~50px - 70px circular field around cursor
@@ -73,17 +122,19 @@ export function CursorFollower() {
 
     setBinaryTrail((prev) => [
       ...prev.slice(-24), // maintain up to 24 active trailing characters for a fuller aura
-      { id, x: spawnX, y: spawnY, char, size, driftX, driftY, rotation },
+      { id, x: spawnX, y: spawnY, char, size, color, driftX, driftY, rotation },
     ]);
   }, []);
 
   const triggerClickBinaryBurst = useCallback((x: number, y: number) => {
     const burstParticles: ClickBinaryParticle[] = [];
     const angles = [0, 45, 90, 135, 180, 225, 270, 315];
+    const isDark = isDarkSurfaceUnderPoint(x, y);
+    const color = isDark ? '#ffffff' : '#1d1d1f';
 
     angles.forEach((angle, idx) => {
       const rad = (angle * Math.PI) / 180;
-      // Increased click burst spread diameter (up to 120px - 150px)
+      // Click burst spread diameter (up to 120px - 150px)
       const dist = 52 + (idx % 3) * 16;
       const id = ++particleIdCounter.current;
       burstParticles.push({
@@ -94,6 +145,7 @@ export function CursorFollower() {
         targetX: x + Math.cos(rad) * dist,
         targetY: y + Math.sin(rad) * dist,
         size: 15 + (idx % 3),
+        color,
       });
     });
 
@@ -161,7 +213,7 @@ export function CursorFollower() {
       className="pointer-events-none fixed inset-0 z-50 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* 1. Binary Number Movement Trail (Expanded Diameter & Difference Filter) */}
+      {/* 1. Binary Number Movement Trail (Dynamic Surface Color: #ffffff on black, #1d1d1f on light) */}
       <AnimatePresence>
         {binaryTrail.map((p) => (
           <motion.span
@@ -184,10 +236,12 @@ export function CursorFollower() {
             onAnimationComplete={() => {
               setBinaryTrail((prev) => prev.filter((item) => item.id !== p.id));
             }}
-            className="pointer-events-none absolute font-mono font-bold leading-none select-none text-white mix-blend-difference"
+            className="pointer-events-none absolute font-mono font-bold leading-none select-none transition-colors duration-150"
             style={{
               fontSize: `${p.size}px`,
-              mixBlendMode: 'difference',
+              color: p.color,
+              textShadow:
+                p.color === '#ffffff' ? '0 0 4px rgba(255, 255, 255, 0.45)' : 'none',
             }}
           >
             {p.char}
@@ -195,7 +249,7 @@ export function CursorFollower() {
         ))}
       </AnimatePresence>
 
-      {/* 2. Click Binary Number Burst (Expanded Diameter & Difference Filter) */}
+      {/* 2. Click Binary Number Burst */}
       <AnimatePresence>
         {clickBursts.map((p) => (
           <motion.span
@@ -213,10 +267,12 @@ export function CursorFollower() {
               opacity: 0,
             }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="pointer-events-none absolute font-mono font-bold leading-none select-none text-white mix-blend-difference"
+            className="pointer-events-none absolute font-mono font-bold leading-none select-none"
             style={{
               fontSize: `${p.size}px`,
-              mixBlendMode: 'difference',
+              color: p.color,
+              textShadow:
+                p.color === '#ffffff' ? '0 0 6px rgba(255, 255, 255, 0.5)' : 'none',
             }}
           >
             {p.char}
