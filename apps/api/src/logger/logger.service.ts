@@ -1,4 +1,4 @@
-import { Injectable, LoggerService as NestLoggerService } from '@nestjs/common';
+import { Injectable, Optional, Inject, LoggerService as NestLoggerService } from '@nestjs/common';
 import pino, { Logger } from 'pino';
 import { ConfigService } from '../config/config.service.js';
 
@@ -6,22 +6,25 @@ import { ConfigService } from '../config/config.service.js';
 export class LoggerService implements NestLoggerService {
   private readonly logger: Logger;
 
-  constructor(private readonly config: ConfigService) {
+  constructor(@Optional() @Inject(ConfigService) private readonly config?: ConfigService) {
+    const isDev = this.config ? this.config.isDevelopment : process.env.NODE_ENV !== 'production';
+    const level = this.config ? this.config.logLevel : (process.env.LOG_LEVEL || 'info');
+    const nodeEnv = this.config ? this.config.nodeEnv : (process.env.NODE_ENV || 'development');
+
     this.logger = pino({
-      level: this.config.logLevel,
-      transport:
-        this.config.isDevelopment
-          ? {
-              target: 'pino-pretty',
-              options: {
-                colorize: true,
-                translateTime: 'SYS:standard',
-                ignore: 'pid,hostname',
-              },
-            }
-          : undefined,
+      level,
+      transport: isDev
+        ? {
+            target: 'pino-pretty',
+            options: {
+              colorize: true,
+              translateTime: 'SYS:standard',
+              ignore: 'pid,hostname',
+            },
+          }
+        : undefined,
       base: {
-        env: this.config.nodeEnv,
+        env: nodeEnv,
         service: 'syncode-api',
       },
     });

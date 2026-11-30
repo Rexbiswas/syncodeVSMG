@@ -1,5 +1,17 @@
 import dotenv from 'dotenv';
-dotenv.config();
+import * as path from 'path';
+import * as fs from 'fs';
+
+// Look for .env in current directory and parent directories (monorepo root)
+let currentDir = process.cwd();
+for (let i = 0; i < 4; i++) {
+  const envPath = path.join(currentDir, '.env');
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath });
+    break;
+  }
+  currentDir = path.dirname(currentDir);
+}
 
 import { createCollaborationServer } from './server.js';
 
