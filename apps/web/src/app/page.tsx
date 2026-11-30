@@ -8,7 +8,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Button } from '@/components/ui/button';
 import { CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { SpotlightCard } from '@/components/ui/spotlight-card';
-import { Badge } from '@/components/ui/badge';
 import { ProductShowcaseCarousel } from '@/components/product-showcase-carousel';
 import { CollaborationCta } from '@/components/collaboration-cta';
 import {
@@ -472,12 +471,9 @@ export default function Home() {
                 className="hover:border-purple-400/80 dark:hover:border-purple-500/80 hover:shadow-purple-500/10"
               >
                 <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                      <Server className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
-                      <span>apps/api</span>
-                    </div>
-                    <Badge variant="purple">REST / NestJS</Badge>
+                  <div className="flex items-center gap-1.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                    <Server className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                    <span>apps/api</span>
                   </div>
                   <CardTitle className="mt-3 text-lg font-bold">Backend REST API</CardTitle>
                   <CardDescription className="text-xs leading-relaxed">
@@ -508,12 +504,9 @@ export default function Home() {
                 className="hover:border-blue-400/80 dark:hover:border-blue-500/80 hover:shadow-blue-500/10"
               >
                 <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                      <Radio className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                      <span>apps/collaboration</span>
-                    </div>
-                    <Badge variant="blue">Yjs Foundation</Badge>
+                  <div className="flex items-center gap-1.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                    <Radio className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                    <span>apps/collaboration</span>
                   </div>
                   <CardTitle className="mt-3 text-lg font-bold">Collaboration Service</CardTitle>
                   <CardDescription className="text-xs leading-relaxed">
@@ -544,12 +537,9 @@ export default function Home() {
                 className="hover:border-yellow-400/80 dark:hover:border-yellow-500/80 hover:shadow-yellow-500/10"
               >
                 <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                      <Laptop className="h-3.5 w-3.5 text-yellow-600 dark:text-yellow-400" />
-                      <span>extensions/*</span>
-                    </div>
-                    <Badge variant="yellow">Multi-IDE</Badge>
+                  <div className="flex items-center gap-1.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                    <Laptop className="h-3.5 w-3.5 text-yellow-600 dark:text-yellow-400" />
+                    <span>extensions/*</span>
                   </div>
                   <CardTitle className="mt-3 text-lg font-bold">Universal IDE Adapters</CardTitle>
                   <CardDescription className="text-xs leading-relaxed">

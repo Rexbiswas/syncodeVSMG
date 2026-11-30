@@ -11,7 +11,6 @@ import {
   Volume2,
   VolumeX,
   Sparkles,
-  Radio,
   Video as VideoIcon,
 } from 'lucide-react';
 
@@ -267,11 +266,6 @@ export function ProductShowcaseCarousel() {
       >
         {/* Section Top Editorial Header */}
         <div className="text-center space-y-3 mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold tracking-widest uppercase bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
-            <Radio className="h-3 w-3 animate-pulse text-purple-500" />
-            <span>LIVE COLLABORATION EXPERIENCE</span>
-          </div>
-
           <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.15]">
             Code Together.{' '}
             <span className="bg-gradient-to-r from-purple-500 via-indigo-400 to-emerald-400 bg-clip-text text-transparent">
