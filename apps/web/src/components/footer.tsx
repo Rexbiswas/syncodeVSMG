@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -11,11 +12,18 @@ if (typeof window !== 'undefined') {
 }
 
 export function Footer() {
+  const pathname = usePathname();
   const footerRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const isAuthPage =
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname?.startsWith('/login/') ||
+    pathname?.startsWith('/register/');
+
   useEffect(() => {
-    if (!footerRef.current) return;
+    if (isAuthPage || !footerRef.current) return;
 
     const ctx = gsap.context(() => {
       if (containerRef.current) {
@@ -41,7 +49,11 @@ export function Footer() {
     }, footerRef.current);
 
     return () => ctx.revert();
-  }, []);
+  }, [isAuthPage]);
+
+  if (isAuthPage) {
+    return null;
+  }
 
   return (
     <footer
