@@ -75,7 +75,7 @@ export function Navbar() {
             Status
           </Link>
 
-          {isAuthenticated && user ? (
+          {isAuthenticated && user && (
             <div className="flex items-center gap-3 pl-3 border-l border-zinc-200 dark:border-zinc-800">
               <Link
                 href="/dashboard"
@@ -102,15 +102,6 @@ export function Navbar() {
               >
                 <LogOut className="w-4 h-4" />
               </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 pl-3 border-l border-zinc-200 dark:border-zinc-800">
-              <Link
-                href="/register"
-                className="text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 px-3.5 py-1.5 rounded-lg transition-colors shadow-sm"
-              >
-                Register
-              </Link>
             </div>
           )}
         </nav>
