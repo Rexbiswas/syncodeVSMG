@@ -39,7 +39,7 @@ export function SpotlightCard({
       onMouseLeave={handleMouseLeave}
       whileHover={{ y: -6, transition: { duration: 0.2 } }}
       className={cn(
-        'relative h-full overflow-hidden rounded-xl border border-zinc-200/80 bg-white/80 dark:border-zinc-800/80 dark:bg-zinc-900/60 backdrop-blur-md shadow-sm transition-all hover:border-zinc-400 dark:hover:border-zinc-700 hover:shadow-xl hover:shadow-zinc-500/5',
+        'relative h-full overflow-hidden rounded-xl bg-white/80 dark:bg-zinc-900/60 backdrop-blur-md shadow-sm transition-all hover:shadow-xl hover:shadow-zinc-500/5',
         className,
       )}
       {...props}
