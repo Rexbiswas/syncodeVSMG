@@ -179,8 +179,8 @@ export function Navbar() {
               </div>
 
               {/* User Section in Mobile Menu */}
-              <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800/80">
-                {isAuthenticated && user ? (
+              {isAuthenticated && user && (
+                <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800/80">
                   <div className="space-y-2">
                     {/* User Profile summary card */}
                     <div className="px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-800/60">
@@ -224,18 +224,8 @@ export function Navbar() {
                       </button>
                     </div>
                   </div>
-                ) : (
-                  <div className="pt-1">
-                    <Link
-                      href="/register"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full block text-center px-4 py-2.5 rounded-lg text-sm font-medium bg-zinc-900 dark:bg-zinc-50 text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-sm"
-                    >
-                      Get Started Free
-                    </Link>
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </motion.div>
         )}
