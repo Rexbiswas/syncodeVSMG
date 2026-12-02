@@ -478,7 +478,7 @@ bootstrap();
               />
 
               {/* Editor Workspace & Collaborator Side-Pane */}
-              <div className="flex flex-1 min-h-[560px] relative">
+              <div className="flex h-[calc(100dvh-260px)] min-h-[560px] relative">
                 {/* Monaco Code Editor */}
                 <MonacoCodeEditor
                   collaborationClient={collabClient}

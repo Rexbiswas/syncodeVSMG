@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
@@ -15,15 +15,22 @@ export function Footer() {
   const pathname = usePathname();
   const footerRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const isAuthPage =
     pathname === '/login' ||
     pathname === '/register' ||
+    pathname === '/forgot-password' ||
     pathname?.startsWith('/login/') ||
-    pathname?.startsWith('/register/');
+    pathname?.startsWith('/register/') ||
+    pathname?.startsWith('/forgot-password/');
 
   useEffect(() => {
-    if (isAuthPage || !footerRef.current) return;
+    if (!hasMounted || isAuthPage || !footerRef.current) return;
 
     const ctx = gsap.context(() => {
       if (containerRef.current) {
@@ -49,9 +56,9 @@ export function Footer() {
     }, footerRef.current);
 
     return () => ctx.revert();
-  }, [isAuthPage]);
+  }, [hasMounted, isAuthPage]);
 
-  if (isAuthPage) {
+  if (!hasMounted || isAuthPage) {
     return null;
   }
 

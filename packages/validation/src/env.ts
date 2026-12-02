@@ -43,6 +43,18 @@ export const apiEnvSchema = z.object({
     .optional()
     .default('http://localhost:4000/api/v1/auth/google/callback'),
 
+  // Phase 2: GitHub OAuth (Optional - only enabled when configured)
+  GITHUB_CLIENT_ID: z.string().optional().default(''),
+  GITHUB_CLIENT_SECRET: z.string().optional().default(''),
+  GITHUB_CALLBACK_URL: z
+    .string()
+    .optional()
+    .default('http://localhost:4000/api/v1/auth/github/callback'),
+  AUTH_REDIRECT_URL: z
+    .string()
+    .optional()
+    .default('http://localhost:3000/auth/callback'),
+
   // Phase 2: SMTP / Email Delivery (Optional)
   SMTP_HOST: z.string().optional().default(''),
   SMTP_PORT: z.coerce.number().optional().default(587),

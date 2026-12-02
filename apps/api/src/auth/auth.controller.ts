@@ -242,13 +242,207 @@ export class AuthController {
       });
     }
 
-    const code = req.query['code'] as string;
-    if (!code) {
+    const code = req.query['code'] as string | undefined;
+    const oauthError = req.query['error'] as string | undefined;
+    if (!code || oauthError) {
       return res.redirect(`${this.config.corsOrigin}/login?error=oauth_failed`);
     }
 
-    // In an actual OAuth production flow with credentials, exchange code for tokens
-    // For now, redirect cleanly to frontend
-    return res.redirect(`${this.config.corsOrigin}/dashboard`);
+    try {
+      // 1. Exchange authorization code for Google access token
+      const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          client_id: this.config.googleClientId,
+          client_secret: this.config.googleClientSecret,
+          code,
+          redirect_uri: this.config.googleCallbackUrl,
+          grant_type: 'authorization_code',
+        }).toString(),
+      });
+
+      const tokenJson = (await tokenRes.json()) as {
+        access_token?: string;
+        error?: string;
+      };
+
+      if (!tokenRes.ok || !tokenJson.access_token) {
+        return res.redirect(`${this.config.corsOrigin}/login?error=oauth_failed`);
+      }
+
+      // 2. Fetch Google user profile
+      const userRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+        headers: {
+          Authorization: `Bearer ${tokenJson.access_token}`,
+        },
+      });
+
+      if (!userRes.ok) {
+        return res.redirect(`${this.config.corsOrigin}/login?error=oauth_failed`);
+      }
+
+      const googleUser = (await userRes.json()) as {
+        id: string;
+        email?: string;
+        name?: string;
+        picture?: string;
+      };
+
+      if (!googleUser.id || !googleUser.email) {
+        return res.redirect(`${this.config.corsOrigin}/login?error=oauth_failed`);
+      }
+
+      const baseUsername = googleUser.email.split('@')[0] || 'google_user';
+      const ipAddress = req.ip || (req.headers['x-forwarded-for'] as string) || '127.0.0.1';
+      const userAgent = (req.headers['user-agent'] as string) || 'unknown';
+
+      // 3. Authenticate / register user & create session
+      const result = await this.authService.loginWithOAuth(
+        {
+          provider: 'google',
+          providerAccountId: googleUser.id,
+          email: googleUser.email,
+          username: baseUsername,
+          displayName: googleUser.name ?? null,
+          avatarUrl: googleUser.picture ?? null,
+        },
+        ipAddress,
+        userAgent,
+      );
+
+      this.setRefreshTokenCookie(res, result.refreshToken);
+      return res.redirect(this.config.authRedirectUrl);
+    } catch {
+      return res.redirect(`${this.config.corsOrigin}/login?error=oauth_failed`);
+    }
+  }
+
+  @Get('github')
+  async githubAuth(@Res() res: Response) {
+    if (!this.config.isGithubAuthEnabled) {
+      throw new BadRequestException({
+        code: 'OAUTH_NOT_CONFIGURED',
+        message:
+          'GitHub OAuth credentials are not configured in this environment. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in .env.',
+      });
+    }
+
+    const redirectUrl = `https://github.com/login/oauth/authorize?client_id=${encodeURIComponent(
+      this.config.githubClientId,
+    )}&redirect_uri=${encodeURIComponent(
+      this.config.githubCallbackUrl,
+    )}&scope=${encodeURIComponent('read:user user:email')}`;
+
+    return res.redirect(redirectUrl);
+  }
+
+  @Get('github/callback')
+  async githubCallback(@Req() req: Request, @Res() res: Response) {
+    if (!this.config.isGithubAuthEnabled) {
+      throw new BadRequestException({
+        code: 'OAUTH_NOT_CONFIGURED',
+        message: 'GitHub OAuth credentials are not configured in this environment.',
+      });
+    }
+
+    const code = req.query['code'] as string | undefined;
+    const oauthError = req.query['error'] as string | undefined;
+    if (!code || oauthError) {
+      return res.redirect(`${this.config.corsOrigin}/login?error=oauth_failed`);
+    }
+
+    try {
+      // 1. Exchange authorization code for GitHub access token
+      const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          client_id: this.config.githubClientId,
+          client_secret: this.config.githubClientSecret,
+          code,
+          redirect_uri: this.config.githubCallbackUrl,
+        }),
+      });
+
+      const tokenJson = (await tokenRes.json()) as {
+        access_token?: string;
+        error?: string;
+      };
+
+      if (!tokenRes.ok || !tokenJson.access_token) {
+        return res.redirect(`${this.config.corsOrigin}/login?error=oauth_failed`);
+      }
+
+      // 2. Fetch GitHub user profile
+      const userRes = await fetch('https://api.github.com/user', {
+        headers: {
+          Authorization: `Bearer ${tokenJson.access_token}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'SYNCODE',
+        },
+      });
+
+      if (!userRes.ok) {
+        return res.redirect(`${this.config.corsOrigin}/login?error=oauth_failed`);
+      }
+
+      const ghUser = (await userRes.json()) as {
+        id: number;
+        login: string;
+        name: string | null;
+        email: string | null;
+        avatar_url: string | null;
+      };
+
+      // 3. Resolve primary verified email if profile email is private
+      let email = ghUser.email;
+      if (!email) {
+        const emailsRes = await fetch('https://api.github.com/user/emails', {
+          headers: {
+            Authorization: `Bearer ${tokenJson.access_token}`,
+            Accept: 'application/vnd.github+json',
+            'User-Agent': 'SYNCODE',
+          },
+        });
+        if (emailsRes.ok) {
+          const emails = (await emailsRes.json()) as Array<{
+            email: string;
+            primary: boolean;
+            verified: boolean;
+          }>;
+          const primary = emails.find((e) => e.primary && e.verified) ?? emails.find((e) => e.verified);
+          email = primary?.email ?? null;
+        }
+      }
+
+      const resolvedEmail = email || `${ghUser.login}@users.noreply.github.com`;
+      const ipAddress = req.ip || (req.headers['x-forwarded-for'] as string) || '127.0.0.1';
+      const userAgent = (req.headers['user-agent'] as string) || 'unknown';
+
+      // 4. Authenticate / register user & create session
+      const result = await this.authService.loginWithOAuth(
+        {
+          provider: 'github',
+          providerAccountId: String(ghUser.id),
+          email: resolvedEmail,
+          username: ghUser.login,
+          displayName: ghUser.name,
+          avatarUrl: ghUser.avatar_url,
+        },
+        ipAddress,
+        userAgent,
+      );
+
+      this.setRefreshTokenCookie(res, result.refreshToken);
+      return res.redirect(this.config.authRedirectUrl);
+    } catch {
+      return res.redirect(`${this.config.corsOrigin}/login?error=oauth_failed`);
+    }
   }
 }

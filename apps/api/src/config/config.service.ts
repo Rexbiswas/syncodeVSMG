@@ -97,6 +97,26 @@ export class ConfigService {
     return Boolean(this.env.GOOGLE_CLIENT_ID && this.env.GOOGLE_CLIENT_SECRET);
   }
 
+  get githubClientId(): string {
+    return this.env.GITHUB_CLIENT_ID;
+  }
+
+  get githubClientSecret(): string {
+    return this.env.GITHUB_CLIENT_SECRET;
+  }
+
+  get githubCallbackUrl(): string {
+    return this.env.GITHUB_CALLBACK_URL;
+  }
+
+  get isGithubAuthEnabled(): boolean {
+    return Boolean(this.env.GITHUB_CLIENT_ID && this.env.GITHUB_CLIENT_SECRET);
+  }
+
+  get authRedirectUrl(): string {
+    return this.env.AUTH_REDIRECT_URL;
+  }
+
   get smtpHost(): string {
     return this.env.SMTP_HOST;
   }

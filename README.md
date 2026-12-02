@@ -213,3 +213,16 @@ pnpm test
 pnpm docker:up
 <br/>
 pnpm dev
+
+<h1>start API server</h1>
+
+cd "F:\major project\Syncode"
+<br>
+docker compose up -d
+<br>
+pnpm --filter @syncode/api build
+<br>
+cd apps\api
+<br>
+node dist/main.js
+<br>

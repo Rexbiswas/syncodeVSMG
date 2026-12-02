@@ -642,6 +642,128 @@ export class AuthService {
   }
 
   /**
+   * Authenticates or registers a user via an OAuth provider (e.g. GitHub, Google)
+   */
+  async loginWithOAuth(
+    input: {
+      provider: string;
+      providerAccountId: string;
+      email: string;
+      username: string;
+      displayName?: string | null;
+      avatarUrl?: string | null;
+    },
+    ipAddress = '127.0.0.1',
+    userAgent = 'unknown',
+  ): Promise<AuthSuccessResult> {
+    const prisma = this.database.getPrisma();
+    const normalizedEmail = input.email.toLowerCase().trim();
+
+    // 1. Check if OAuth account is already linked
+    const existingOAuth = await prisma.oAuthAccount.findUnique({
+      where: {
+        provider_providerAccountId: {
+          provider: input.provider,
+          providerAccountId: input.providerAccountId,
+        },
+      },
+      include: { user: true },
+    });
+
+    let user = existingOAuth?.user ?? null;
+
+    if (!user) {
+      // 2. Check if user exists with the same verified email
+      user = await prisma.user.findUnique({
+        where: { email: normalizedEmail },
+      });
+
+      if (user) {
+        await prisma.oAuthAccount.create({
+          data: {
+            userId: user.id,
+            provider: input.provider,
+            providerAccountId: input.providerAccountId,
+          },
+        });
+
+        if (!user.avatarUrl && input.avatarUrl) {
+          user = await prisma.user.update({
+            where: { id: user.id },
+            data: {
+              avatarUrl: input.avatarUrl,
+              emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
+            },
+          });
+        }
+      } else {
+        // 3. Create new user with a unique username
+        let baseUsername = input.username
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, '_')
+          .slice(0, 24);
+        if (baseUsername.length < 3) {
+          baseUsername = `user_${baseUsername}`;
+        }
+
+        let candidateUsername = baseUsername;
+        const usernameTaken = await prisma.user.findUnique({
+          where: { username: candidateUsername },
+        });
+        if (usernameTaken) {
+          candidateUsername = `${baseUsername.slice(0, 18)}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        user = await prisma.user.create({
+          data: {
+            email: normalizedEmail,
+            username: candidateUsername,
+            displayName: input.displayName?.trim() || candidateUsername,
+            avatarUrl: input.avatarUrl ?? null,
+            emailVerifiedAt: new Date(),
+            oauthAccounts: {
+              create: {
+                provider: input.provider,
+                providerAccountId: input.providerAccountId,
+              },
+            },
+          },
+        });
+      }
+    }
+
+    // 4. Create persistent session with refresh token
+    const rawRefreshToken = this.tokenService.generateRefreshToken();
+    const refreshTokenHash = this.tokenService.hashToken(rawRefreshToken);
+    const refreshExpiresAt = this.tokenService.getRefreshTokenExpiresAt();
+
+    const session = await prisma.session.create({
+      data: {
+        userId: user.id,
+        refreshTokenHash,
+        ipAddress,
+        userAgent,
+        expiresAt: refreshExpiresAt,
+      },
+    });
+
+    // 5. Generate access token
+    const { token: accessToken, expiresInSeconds } = this.tokenService.generateAccessToken({
+      sub: user.id,
+      email: user.email,
+      username: user.username,
+      sessionId: session.id,
+    });
+
+    return {
+      user: this.sanitizeUser(user),
+      accessToken,
+      refreshToken: rawRefreshToken,
+      expiresIn: expiresInSeconds,
+    };
+  }
+
+  /**
    * Strips sensitive data like passwordHash before sending user objects to clients
    */
   private sanitizeUser(user: {

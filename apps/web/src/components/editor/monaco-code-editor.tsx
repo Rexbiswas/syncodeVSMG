@@ -143,7 +143,7 @@ export function MonacoCodeEditor({
   }, [collaborationClient]);
 
   return (
-    <div className="relative w-full h-full min-h-[500px] flex-1 bg-[#111116] overflow-hidden">
+    <div className="relative w-full h-full min-h-[560px] flex-1 bg-[#111116] overflow-hidden">
       <Editor
         height="100%"
         width="100%"

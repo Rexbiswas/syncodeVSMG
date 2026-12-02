@@ -20,6 +20,11 @@ export function Navbar() {
   const pathname = usePathname();
   const { user, isAuthenticated, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   // Hide navbar on auth pages (login, register)
   const isAuthPage =
@@ -37,7 +42,7 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  if (isAuthPage) {
+  if (!hasMounted || isAuthPage) {
     return null;
   }
 
@@ -75,7 +80,7 @@ export function Navbar() {
             Status
           </Link>
 
-          {isAuthenticated && user && (
+          {hasMounted && isAuthenticated && user && (
             <div className="flex items-center gap-3 pl-3 border-l border-zinc-200 dark:border-zinc-800">
               <Link
                 href="/dashboard"
@@ -108,7 +113,7 @@ export function Navbar() {
 
         {/* Mobile Navigation Controls (Visible ONLY on Mobile < md) */}
         <div className="flex md:hidden items-center gap-2">
-          {isAuthenticated && user && (
+          {hasMounted && isAuthenticated && user && (
             <Link
               href="/dashboard"
               className="flex items-center justify-center w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:ring-2 hover:ring-zinc-400 transition-all mr-1"
@@ -179,7 +184,7 @@ export function Navbar() {
               </div>
 
               {/* User Section in Mobile Menu */}
-              {isAuthenticated && user && (
+              {hasMounted && isAuthenticated && user && (
                 <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800/80">
                   <div className="space-y-2">
                     {/* User Profile summary card */}
